@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Jejak Puncak - Logbook Ekspedisi &amp; Arsip Ketinggian</title>
+  <meta name="theme-color" content="#1B4332" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --pine-950: #0d1f18;
+      --pine-900: #143326;
+      --pine-800: #1b4332;
+      --pine-700: #2d6a4f;
+      --pine-600: #40916c;
+      --pine-100: #e9f5ee;
+      --amber-500: #f59e0b;
+      --danger: #dc2626;
+      --bg-card: rgba(255, 255, 255, 0.72);
+      --bg-card-strong: rgba(255, 255, 255, 0.88);
+      --text-main: #0f241c;
+      --text-muted: #375246;
+      --border: rgba(27, 67, 50, 0.16);
+      --shadow: 0 8px 24px rgba(13, 31, 24, 0.12);
+    }
+
+    body.camp-mode {
+      --bg-card: rgba(13, 31, 24, 0.74);
+      --bg-card-strong: rgba(13, 31, 24, 0.90);
+      --text-main: #ecf6f0;
+      --text-muted: #a7c4b5;
+      --border: rgba(167, 196, 181, 0.18);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      background: #1b4332;
+      overflow-x: hidden;
+    }
+
+    /* Fixed scenic SVG background strictly behind everything */
+    #scenic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #scenic-bg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .night-only { display: none; }
+    .day-only { display: block; }
+    body.camp-mode .night-only { display: block; }
+    body.camp-mode .day-only { display: none; }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(-18px); }
+      50% { transform: translateX(18px); }
+      100% { transform: translateX(-18px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    @keyframes flicker {
+      0%, 100% { transform: scaleY(1); opacity: 0.92; }
+      50% { transform: scaleY(1.18); opacity: 1; }
+    }
+    .cloud-anim { animation: driftCloud 18s ease-in-out infinite; }
+    .cloud-anim-slow { animation: driftCloud 26s ease-in-out infinite reverse; }
+    .star-twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+    .star-twinkle-2 { animation: twinkle 4.4s ease-in-out infinite 1s; }
+    .flame-anim { transform-origin: 735px 772px; animation: flicker 0.9s ease-in-out infinite; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: rgba(20, 51, 38, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      color: #fff;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
+    .brand > div:last-child { min-width: 0; flex: 1; overflow: hidden; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(255,255,255,0.14); display: grid; place-items: center;
+    }
+    .brand h1 { font-size: 1.05rem; line-height: 1.2; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 0.72rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .icon-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Profile Card */
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .avatar-wrap {
+      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+      overflow: hidden; border: 2px solid var(--pine-600);
+      background: var(--pine-800); display: grid; place-items: center; color: #fff;
+      font-weight: 800; font-size: 1.1rem;
+    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 0.98rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-rimba { font-size: 0.78rem; color: var(--pine-700); font-weight: 700; }
+    body.camp-mode .profile-rimba { color: #74c69d; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card { padding: 12px 14px; }
+    .stat-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; color: var(--text-muted); text-transform: uppercase; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--pine-800); margin-top: 2px; }
+    body.camp-mode .stat-value { color: #95d5b2; }
+    .stat-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Badges */
+    .section-card { padding: 14px; margin-bottom: 12px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .section-head h2 { font-size: 0.95rem; font-weight: 800; }
+    .badges-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .badge-item {
+      padding: 10px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.45); text-align: center;
+    }
+    body.camp-mode .badge-item { background: rgba(255,255,255,0.06); }
+    .badge-item.locked { opacity: 0.48; filter: grayscale(0.8); }
+    .badge-emoji { font-size: 1.25rem; }
+    .badge-title { font-size: 0.78rem; font-weight: 800; margin-top: 2px; }
+    .badge-desc { font-size: 0.68rem; color: var(--text-muted); }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 14px; font-size: 0.84rem;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--pine-800); color: #fff; }
+    .btn-soft { background: rgba(27, 67, 50, 0.12); color: var(--pine-900); border: 1px solid var(--border); }
+    body.camp-mode .btn-soft { background: rgba(255,255,255,0.1); color: #ecf6f0; }
+    .btn-danger { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 10px; }
+
+    input, select, textarea {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card-strong); color: var(--text-main);
+      padding: 9px 11px; font-size: 0.86rem; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    label.field { display: block; margin-bottom: 10px; }
+    label.field span { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+    .filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+    /* Cards & Cover */
+    .item-card { overflow: hidden; margin-bottom: 12px; }
+    .card-cover { width: 100%; height: 150px; object-fit: cover; display: block; background: var(--pine-900); }
+    .card-body { padding: 14px; }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem;
+      font-weight: 800; letter-spacing: 0.03em; background: var(--pine-100); color: var(--pine-800);
+    }
+    body.camp-mode .pill { background: rgba(116, 198, 157, 0.2); color: #95d5b2; }
+    .card-title { font-size: 1.05rem; font-weight: 800; margin-top: 6px; }
+    .card-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+    .card-text { font-size: 0.82rem; margin-top: 8px; line-height: 1.48; }
+    .read-more {
+      background: none; border: none; color: var(--pine-700); font-weight: 700;
+      font-size: 0.76rem; cursor: pointer; padding: 2px 0; text-decoration: underline;
+    }
+    body.camp-mode .read-more { color: #74c69d; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* Checklist Gear (single column mobile, safe 2-col desktop, zero clipping) */
+    .gear-checklist {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (min-width: 640px) {
+      .gear-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .gear-check-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.42); min-width: 0; overflow: hidden; cursor: pointer;
+    }
+    body.camp-mode .gear-check-item { background: rgba(255,255,255,0.06); }
+    .gear-check-item input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--pine-800); }
+    .gear-check-name {
+      flex: 1; min-width: 0; font-size: 0.82rem; font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .gear-check-item.done .gear-check-name { text-decoration: line-through; opacity: 0.65; }
+    .gear-weight {
+      flex-shrink: 0; white-space: nowrap; font-size: 0.74rem; font-weight: 700; color: var(--text-muted);
+    }
+
+    .progress-track { height: 8px; border-radius: 999px; background: rgba(27,67,50,0.16); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2d6a4f, #52b788); transition: width 0.25s ease; }
+
+    /* Two-column plan info */
+    .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+    @media (min-width: 520px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .plan-box {
+      padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.38); font-size: 0.79rem; line-height: 1.5;
+    }
+    body.camp-mode .plan-box { background: rgba(255,255,255,0.05); }
+    .budget-row { display: flex; justify-content: space-between; gap: 8px; }
+    .budget-total { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 6px; font-weight: 800; }
+
+    /* Pagination */
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .page-info { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: var(--bg-card-strong);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      border-radius: 12px; padding: 7px 4px; font-size: 0.72rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--pine-800); color: #fff; }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-card-strong); color: var(--text-main);
+      border-radius: 22px 22px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 1.02rem; font-weight: 800; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 60;
+      background: var(--pine-950); color: #fff; padding: 10px 16px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: none; align-items: center; gap: 10px;
+    }
+    #toast.show { display: inline-flex; }
+    #toast button { background: #52b788; color: #0d1f18; border: none; border-radius: 999px; padding: 3px 10px; font-weight: 800; cursor: pointer; font-size: 0.74rem; }
+
+    /* Aesthetic Shareable Expedition Card (SG / SW) */
+    .item-card.clickable { cursor: pointer; transition: transform 0.15s ease; }
+    .item-card.clickable:active { transform: scale(0.985); }
+    .story-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #0d1f18 0%, #1b4332 52%, #2d6a4f 100%);
+      color: #f4f9f6;
+      padding: 20px 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .story-card.has-cover {
+      background: #0d1f18;
+    }
+    .story-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.42; pointer-events: none;
+    }
+    .story-overlay {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .story-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+      font-weight: 800; color: #fce38a;
+    }
+    .story-title { font-size: 1.5rem; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
+    .story-mdpl {
+      display: inline-block; margin-top: 4px; padding: 3px 10px;
+      border-radius: 999px; background: rgba(252, 227, 138, 0.18);
+      border: 1px solid rgba(252, 227, 138, 0.45);
+      color: #fce38a; font-size: 0.78rem; font-weight: 800;
+    }
+    .story-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; padding: 10px 12px; border-radius: 14px;
+      background: rgba(13, 31, 24, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.76rem;
+    }
+    .story-grid div span { display: block; font-size: 0.65rem; opacity: 0.72; text-transform: uppercase; letter-spacing: 0.04em; }
+    .story-grid div strong { font-size: 0.8rem; color: #fff; }
+    .story-quote {
+      font-style: italic; font-size: 0.84rem; line-height: 1.5;
+      padding: 10px 12px; border-left: 3px solid #fce38a;
+      background: rgba(255, 255, 255, 0.07); border-radius: 0 12px 12px 0;
+    }
+    .story-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; opacity: 0.85; padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <!-- Layered Scenic SVG Background -->
+  <div id="scenic-bg" aria-hidden="true">
+    <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyDay" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#E07A38" />
+          <stop offset="32%" stop-color="#F28430" />
+          <stop offset="62%" stop-color="#F6AE49" />
+          <stop offset="100%" stop-color="#FCE38A" />
+        </linearGradient>
+        <linearGradient id="skyNight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#071310" />
+          <stop offset="48%" stop-color="#0D1F18" />
+          <stop offset="100%" stop-color="#1B4332" />
+        </linearGradient>
+        <radialGradient id="tentGlow" cx="50%" cy="60%" r="55%">
+          <stop offset="0%" stop-color="#FFD166" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#F77F00" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2D6A4F" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#0D1F18" stop-opacity="0.95" />
+        </linearGradient>
+      </defs>
+
+      <!-- Sky -->
+      <rect class="day-only" width="800" height="1000" fill="url(#skyDay)" />
+      <rect class="night-only" width="800" height="1000" fill="url(#skyNight)" />
+
+      <!-- Day: Sun & Drifting Sunset Clouds -->
+      <g class="day-only">
+        <circle cx="400" cy="405" r="88" fill="#FFF3B0" opacity="0.85" />
+        <g class="cloud-anim" opacity="0.72">
+          <path d="M90 175 Q115 140 155 152 Q180 120 225 148 Q265 145 275 178 Z" fill="#FFF5E1" />
+        </g>
+        <g class="cloud-anim-slow" opacity="0.62">
+          <path d="M510 130 Q535 100 572 110 Q602 82 645 108 Q682 104 692 135 Z" fill="#FFE6C2" />
+        </g>
+        <g class="cloud-anim" opacity="0.55">
+          <path d="M260 270 Q282 248 312 254 Q334 235 366 254 Q390 250 398 274 Z" fill="#FFF0D4" />
+        </g>
+      </g>
+
+      <!-- Night: Moon & Twinkling Stars -->
+      <g class="night-only">
+        <circle cx="620" cy="145" r="34" fill="#F4F1DE" />
+        <circle cx="634" cy="136" r="30" fill="#071310" />
+        <g fill="#FFFFFF">
+          <circle class="star-twinkle" cx="110" cy="90" r="2.2" />
+          <circle class="star-twinkle-2" cx="215" cy="140" r="1.8" />
+          <circle class="star-twinkle" cx="310" cy="70" r="2.4" />
+          <circle class="star-twinkle-2" cx="420" cy="120" r="1.6" />
+          <circle class="star-twinkle" cx="505" cy="80" r="2.0" />
+          <circle class="star-twinkle-2" cx="710" cy="110" r="2.1" />
+          <circle class="star-twinkle" cx="165" cy="240" r="1.5" />
+          <circle class="star-twinkle-2" cx="360" cy="210" r="1.9" />
+          <circle class="star-twinkle" cx="560" cy="255" r="1.7" />
+          <circle class="star-twinkle-2" cx="740" cy="230" r="2.0" />
+        </g>
+      </g>
+
+      <!-- Distant Mountains -->
+      <path d="M0 540 L140 390 L270 495 L420 345 L575 495 L690 385 L800 490 L800 1000 L0 1000 Z" fill="#2D6A4F" opacity="0.72" />
+      <!-- Mid Mountains -->
+      <path d="M0 600 L170 470 L330 575 L515 440 L670 555 L800 485 L800 1000 L0 1000 Z" fill="#1B4332" opacity="0.92" />
+
+      <!-- Alpine Lake -->
+      <path d="M0 695 Q250 660 520 690 T800 680 L800 790 L0 790 Z" fill="url(#lakeGrad)" />
+      <ellipse class="day-only" cx="400" cy="712" rx="95" ry="12" fill="#FCE38A" opacity="0.32" />
+
+      <!-- Foreground Hill & Trail -->
+      <path d="M0 780 Q240 715 490 760 T800 735 L800 1000 L0 1000 Z" fill="#0D1F18" />
+      <path d="M295 1000 Q340 885 455 835 T600 765" fill="none" stroke="#8C9A8E" stroke-width="14" stroke-dasharray="12 12" opacity="0.45" />
+
+      <!-- Pine Trees Silhouette -->
+      <g fill="#081510">
+        <path d="M55 785 L80 680 L105 785 Z" />
+        <path d="M98 795 L130 660 L162 795 Z" />
+        <path d="M150 790 L175 705 L200 790 Z" />
+        <path d="M620 765 L645 668 L670 765 Z" />
+        <path d="M745 775 L775 655 L805 775 Z" />
+      </g>
+
+      <!-- Glowing Camp Tent -->
+      <g>
+        <circle cx="565" cy="760" r="68" fill="url(#tentGlow)" opacity="0.55" />
+        <path d="M510 785 L565 718 L620 785 Z" fill="#E07A38" />
+        <path d="M546 785 L565 738 L584 785 Z" fill="#FFD166" />
+      </g>
+
+      <!-- Campfire -->
+      <g>
+        <circle cx="735" cy="768" r="32" fill="#FF9F1C" opacity="0.28" />
+        <path class="flame-anim" d="M726 772 Q735 742 744 772 Z" fill="#FF9F1C" />
+        <path class="flame-anim" d="M730 772 Q735 752 740 772 Z" fill="#FCE38A" />
+        <rect x="722" y="772" width="26" height="5" rx="2" fill="#5C3A21" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+        </div>
+        <div>
+          <h1>Jejak Puncak</h1>
+          <p>Logbook Ekspedisi &amp; Arsip Ketinggian</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnTheme" class="icon-btn" type="button" aria-label="Ganti Mode Siang/Malam">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button id="btnBackup" class="icon-btn" type="button">
+          <span>⬇ Backup</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB: LOGBOOK -->
+    <section id="tab-logbook" class="tab-pane active">
+      <div class="glass profile-card">
+        <div class="avatar-wrap" id="profileAvatar">SR</div>
+        <div class="profile-info">
+          <div class="profile-name" id="profileName">Syahrul Ramadhan</div>
+          <div class="profile-rimba" id="profileRimba">🌲 Rimba: Pendaki Senja</div>
+        </div>
+        <button class="btn btn-soft btn-sm" id="btnEditProfile" type="button">✎ Edit Profil</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="glass stat-card">
+          <div class="stat-label">Total Puncak</div>
+          <div class="stat-value" id="statCount">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Akumulasi MDPL</div>
+          <div class="stat-value" id="statMdpl">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Tertinggi</div>
+          <div class="stat-value" id="statMax">0m</div>
+          <div class="stat-sub" id="statMaxName">-</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Rating View</div>
+          <div class="stat-value" id="statRating">0.0 ★</div>
+        </div>
+      </div>
+
+      <div class="glass section-card">
+        <div class="section-head">
+          <h2>🏆 Lencana Pencapaian</h2>
+          <span class="pill" id="badgeCount">0/4 Terbuka</span>
+        </div>
+        <div class="badges-grid" id="badgesGrid"></div>
+      </div>
+
+      <div class="glass section-card">
+        <div class="filter-bar">
+          <input id="logSearch" type="search" placeholder="Cari gunung, lokasi, jalur..." />
+          <button class="btn btn-primary" id="btnAddLog" type="button">+ Catat</button>
+        </div>
+        <div class="filter-row">
+          <select id="logFilterStatus">
+            <option value="">Semua Status</option>
+            <option value="Tercapai Puncak">Tercapai Puncak</option>
+            <option value="Pos Bayangan">Pos Bayangan</option>
+            <option value="Ingin Kembali">Ingin Kembali</option>
+          </select>
+          <select id="logSort">
+            <option value="newest">Terbaru</option>
+            <option value="highest">Tertinggi (MDPL)</option>
+            <option value="rating">Rating Terbaik</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="logList"></div>
+      <div id="logPagination"></div>
+    </section>
+
+    <!-- TAB: WISHLIST -->
+    <section id="tab-wishlist" class="tab-pane">
+      <div class="glass section-card">
+        <div class="section-head">
+          <div>
+            <h2>Wishlist Gunung</h2>
+            <p class="stat-sub">Target pendakian berikutnya.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddWish" type="button">+ Tambah</button>
+        </div>
+      </div>
+      <div id="wishList"></div>
+      <div id="wishPagination"></div>
+    </section>
+
+    <!-- TAB: GEAR -->
+    <section id="tab-gear" class="tab-pane">
+      <div class="glass section-card">
+        <div class="section-head">
+          <div>
+            <h2>Inventaris Perlengkapan</h2>
+            <p class="stat-sub">Otomatis terhubung ke checklist Rencana.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddGear" type="button">+ Gear</button>
+        </div>
+        <select id="gearFilterCat">
+          <option value="">Semua Kategori</option>
+          <option value="Shelter & Tidur">Shelter &amp; Tidur</option>
+          <option value="Carrier & Pakaian">Carrier &amp; Pakaian</option>
+          <option value="Navigasi & Penerangan">Navigasi &amp; Penerangan</option>
+          <option value="Logistik & Masak">Logistik &amp; Masak</option>
+          <option value="P3K & Pribadi">P3K &amp; Pribadi</option>
+        </select>
+      </div>
+      <div id="gearList"></div>
+      <div id="gearPagination"></div>
+    </section>
+
+    <!-- TAB: RENCANA -->
+    <section id="tab-rencana" class="tab-pane">
+      <div class="glass section-card">
+        <div class="section-head">
+          <div>
+            <h2>Rencana Pendakian</h2>
+            <p class="stat-sub">Atur transport, patungan, gear &amp; selesai ke Logbook.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddPlan" type="button">+ Rencana</button>
+        </div>
+      </div>
+      <div id="planList"></div>
+      <div id="planPagination"></div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="logbook" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+      Logbook
+    </button>
+    <button class="nav-btn" data-tab="wishlist" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      Wishlist
+    </button>
+    <button class="nav-btn" data-tab="gear" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Gear
+    </button>
+    <button class="nav-btn" data-tab="rencana" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18m-9 4 2 2 4-4"/></svg>
+      Rencana
+    </button>
+  </nav>
+
+  <!-- Generic Bottom Sheet Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle">Form</h3>
+        <button class="btn btn-soft btn-sm" id="modalClose" type="button">Tutup</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"><span id="toastMsg">Tersimpan</span><button id="toastUndo" type="button" style="display:none">Batalkan</button></div>
+
+  <script>
+    const STORAGE_KEY = 'jejak_puncak_data_v2';
+    const PAGE_SIZE = 2;
+
+    const defaultData = {
+      theme: 'day',
+      profile: { name: 'Syahrul Ramadhan', rimba: 'Pendaki Senja', avatar: '' },
+      logs: [
+        {
+          id: 'l1', name: 'G. Lawu', location: 'Karanganyar, Jawa Tengah', mdpl: 3265,
+          jalurNaik: 'Cetho', jalurTurun: 'Cetho', date: '2026-03-23', duration: '2D1N',
+          weather: 'Cerah, angin kencang', status: 'Tercapai Puncak', difficulty: 4,
+          partner: 'Rombongan (3 org)', notes: 'Suhu cukup menusuk di pos 5, pastikan jaket windproof dan sarung tangan siap pakai sejak subuh.',
+          highlight: 'Makan pecel legendaris di Mbok Yem sambil menikmati lautan awan emas yang membentang luas di puncak.',
+          soundtrack: 'Banda Neira - Sampai Jadi Debu', rating: 5, docUrl: '', cover: ''
+        },
+        {
+          id: 'l2', name: 'G. Merbabu', location: 'Boyolali, Jawa Tengah', mdpl: 3145,
+          jalurNaik: 'Selo', jalurTurun: 'Thekelan', date: '2026-08-12', duration: '2D1N',
+          weather: 'Cerah berawan', status: 'Tercapai Puncak', difficulty: 3,
+          partner: 'Solo', notes: 'Stok air di jalur Selo terbatas, bawa minimal 3 liter per orang.',
+          highlight: 'Savana luas saat matahari terbit adalah pemandangan terbaik sepanjang tahun ini.',
+          soundtrack: 'Fourtwnty - Zona Nyaman', rating: 5, docUrl: '', cover: ''
+        }
+      ],
+      wishlist: [
+        { id: 'w1', name: 'G. Prau', location: 'Wonosobo, Jawa Tengah', mdpl: 2565, route: 'Patakbanteng', difficulty: 2, priority: 'Tinggi' },
+        { id: 'w2', name: 'G. Semeru', location: 'Lumajang, Jawa Timur', mdpl: 3676, route: 'Ranu Pani', difficulty: 5, priority: 'Sedang' }
+      ],
+      gear: [
+        { id: 'g1', name: 'Tenda Ultralight 2P', category: 'Shelter & Tidur', weight: 1650, condition: 'Siap Pakai' },
+        { id: 'g2', name: 'Sleeping Bag Down', category: 'Shelter & Tidur', weight: 780, condition: 'Siap Pakai' },
+        { id: 'g3', name: 'Carrier 55L', category: 'Carrier & Pakaian', weight: 1450, condition: 'Siap Pakai' },
+        { id: 'g4', name: 'Headlamp Rechargeable', category: 'Navigasi & Penerangan', weight: 95, condition: 'Siap Pakai' },
+        { id: 'g5', name: 'Kompor Portable + Nesting', category: 'Logistik & Masak', weight: 520, condition: 'Siap Pakai' }
+      ],
+      plans: [
+        {
+          id: 'p1', mountain: 'G. Sindoro', location: 'Temanggung, Jawa Tengah', mdpl: 3153,
+          route: 'Kledung', startDate: '2026-12-26', endDate: '2026-12-27', teamSize: 3,
+          transport: 'Kereta Jakarta-Purwokerto + Travel Basecamp',
+          meetingPoint: 'Stasiun Pasar Senen (20:00 WIB)',
+          simaksi: 90000, transportCost: 600000, logisticsCost: 240000, miscCost: 250000,
+          notes: 'Menu: Nasi goreng sosis malam, roti + kopi pagi. CP Basecamp Kledung sudah disimpan di HP dan wajib konfirmasi H-1.',
+          checklist: [
+            { name: 'Tenda Ultralight 2P', weight: 1650, checked: true },
+            { name: 'Sleeping Bag Down', weight: 780, checked: true },
+            { name: 'Carrier 55L', weight: 1450, checked: false },
+            { name: 'Headlamp Rechargeable', weight: 95, checked: false },
+            { name: 'Kompor Portable + Nesting', weight: 520, checked: false }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let pages = { logbook: 1, wishlist: 1, gear: 1, rencana: 1 };
+    let expandedTexts = {};
+    let lastUndo = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultData), ...parsed };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    const fmtRp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0));
+    const fmtWeight = (g) => g >= 1000 ? (g / 1000).toFixed(2) + ' kg' : g + ' g';
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const uid = (p) => p + Date.now() + Math.floor(Math.random() * 1000);
+
+    function showToast(msg, undoFn = null) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      const ub = document.getElementById('toastUndo');
+      lastUndo = undoFn;
+      ub.style.display = undoFn ? 'inline-block' : 'none';
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+    }
+    document.getElementById('toastUndo').onclick = () => {
+      if (lastUndo) { lastUndo(); lastUndo = null; saveState(); renderAll(); }
+      document.getElementById('toast').classList.remove('show');
+    };
+
+    function applyTheme() {
+      const isNight = state.theme === 'night';
+      document.body.classList.toggle('camp-mode', isNight);
+      document.getElementById('themeIcon').textContent = isNight ? '☀️' : '🌙';
+    }
+    document.getElementById('btnTheme').onclick = () => {
+      state.theme = state.theme === 'night' ? 'day' : 'night';
+      saveState(); applyTheme();
+    };
+
+    // Modal helpers
+    const backdrop = document.getElementById('modalBackdrop');
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalContent').innerHTML = html;
+      backdrop.classList.add('open');
+    }
+    function closeModal() { backdrop.classList.remove('open'); }
+    document.getElementById('modalClose').onclick = closeModal;
+    backdrop.onclick = (e) => { if (e.target === backdrop) closeModal(); };
+
+    // Read more helper
+    function renderLongText(key, text, limit = 95) {
+      const t = String(text || '').trim();
+      if (!t) return '-';
+      if (t.length <= limit || expandedTexts[key]) {
+        return esc(t) + (t.length > limit ? ` <button class="read-more" onclick="event.stopPropagation(); toggleText('${key}')">Tutup</button>` : '');
+      }
+      return esc(t.slice(0, limit)) + `... <button class="read-more" onclick="event.stopPropagation(); toggleText('${key}')">Lihat selengkapnya...</button>`;
+    }
+    window.toggleText = (key) => { expandedTexts[key] = !expandedTexts[key]; renderAll(); };
+
+    // Pagination helper
+    function renderPagination(tabKey, totalItems) {
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (pages[tabKey] > totalPages) pages[tabKey] = totalPages;
+      if (totalPages <= 1) return '';
+      return `
+        <div class="glass pagination">
+          <button class="btn btn-soft btn-sm" ${pages[tabKey] <= 1 ? 'disabled' : ''} onclick="changePage('${tabKey}', -1)">← Sebelumnya</button>
+          <span class="page-info">Halaman ${pages[tabKey]} / ${totalPages}</span>
+          <button class="btn btn-soft btn-sm" ${pages[tabKey] >= totalPages ? 'disabled' : ''} onclick="changePage('${tabKey}', 1)">Berikutnya →</button>
+        </div>`;
+    }
+    window.changePage = (tab, dir) => { pages[tab] += dir; renderAll(); };
+
+    // Tabs
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+
+    // Compress image helper for offline localStorage
+    function compressImage(file, maxW, cb) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Profile
+    function renderProfile() {
+      document.getElementById('profileName').textContent = state.profile.name || 'Pendaki';
+      document.getElementById('profileRimba').textContent = '🌲 Rimba: ' + (state.profile.rimba || '-');
+      const av = document.getElementById('profileAvatar');
+      if (state.profile.avatar) {
+        av.innerHTML = `<img src="${state.profile.avatar}" alt="Profil" />`;
+      } else {
+        const initials = (state.profile.name || 'JP').split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+        av.textContent = initials;
+      }
+    }
+    document.getElementById('btnEditProfile').onclick = () => {
+      openModal('Edit Profil Pendaki', `
+        <form id="profileForm">
+          <label class="field"><span>Nama Asli</span><input id="pName" value="${esc(state.profile.name)}" required /></label>
+          <label class="field"><span>Nama Rimba</span><input id="pRimba" value="${esc(state.profile.rimba)}" /></label>
+          <label class="field"><span>Foto Profil (Opsional)</span><input id="pAvatar" type="file" accept="image/*" /></label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Simpan Profil</button>
+        </form>
+      `);
+      document.getElementById('profileForm').onsubmit = (e) => {
+        e.preventDefault();
+        state.profile.name = document.getElementById('pName').value.trim();
+        state.profile.rimba = document.getElementById('pRimba').value.trim();
+        const file = document.getElementById('pAvatar').files[0];
+        if (file) {
+          compressImage(file, 260, (dataUrl) => {
+            state.profile.avatar = dataUrl; saveState(); renderProfile(); closeModal(); showToast('Profil diperbarui');
+          });
+        } else {
+          saveState(); renderProfile(); closeModal(); showToast('Profil diperbarui');
+        }
+      };
+    };
+
+    // Backup/Restore
+    document.getElementById('btnBackup').onclick = () => {
+      openModal('Backup & Restore JSON', `
+        <p style="font-size:0.82rem;margin-bottom:12px;color:var(--text-muted)">Unduh cadangan seluruh data Logbook, Wishlist, Gear, dan Rencana agar aman saat pindah HP.</p>
+        <button class="btn btn-primary" id="doExport" type="button" style="width:100%;margin-bottom:12px">⬇ Download File Backup (.json)</button>
+        <label class="field"><span>Atau Pulihkan dari File JSON</span><input id="doImport" type="file" accept=".json,application/json" /></label>
+      `);
+      document.getElementById('doExport').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'jejak-puncak-backup.json';
+        a.click();
+        showToast('Backup diunduh');
+      };
+      document.getElementById('doImport').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(r.result);
+            if (!Array.isArray(parsed.logs)) throw new Error('Format tidak valid');
+            state = { ...structuredClone(defaultData), ...parsed };
+            saveState(); applyTheme(); renderAll(); closeModal(); showToast('Data berhasil dipulihkan');
+          } catch {
+            showToast('File JSON tidak valid');
+          }
+        };
+        r.readAsText(f);
+      };
+    };
+
+    // LOGBOOK
+    function renderLogbook() {
+      const summited = state.logs.filter(l => l.status === 'Tercapai Puncak');
+      document.getElementById('statCount').textContent = summited.length;
+      const totalMdpl = summited.reduce((a, b) => a + Number(b.mdpl || 0), 0);
+      document.getElementById('statMdpl').textContent = new Intl.NumberFormat('id-ID').format(totalMdpl);
+      const top = [...state.logs].sort((a, b) => b.mdpl - a.mdpl)[0];
+      document.getElementById('statMax').textContent = top ? `${new Intl.NumberFormat('id-ID').format(top.mdpl)}m` : '0m';
+      document.getElementById('statMaxName').textContent = top ? top.name : '-';
+      const avg = state.logs.length ? (state.logs.reduce((a, b) => a + Number(b.rating || 0), 0) / state.logs.length).toFixed(1) : '0.0';
+      document.getElementById('statRating').textContent = `${avg} ★`;
+
+      const badges = [
+        { emoji: '🚩', title: 'First Summit', desc: 'Tercapai puncak', ok: summited.length >= 1 },
+        { emoji: '⛰️', title: 'Club 3.000+', desc: '≥ 3.000 MDPL', ok: state.logs.some(l => l.mdpl >= 3000) },
+        { emoji: '🧭', title: 'Lintas Jalur', desc: 'Naik ≠ turun', ok: state.logs.some(l => l.jalurNaik && l.jalurTurun && l.jalurNaik.toLowerCase() !== l.jalurTurun.toLowerCase()) },
+        { emoji: '🌲', title: 'Solo Hiker', desc: 'Mendaki sendiri', ok: state.logs.some(l => /solo/i.test(l.partner || '')) }
+      ];
+      document.getElementById('badgeCount').textContent = `${badges.filter(b => b.ok).length}/4 Terbuka`;
+      document.getElementById('badgesGrid').innerHTML = badges.map(b => `
+        <div class="badge-item ${b.ok ? '' : 'locked'}">
+          <div class="badge-emoji">${b.emoji}</div>
+          <div class="badge-title">${b.title}</div>
+          <div class="badge-desc">${b.desc}</div>
+        </div>`).join('');
+
+      const q = document.getElementById('logSearch').value.toLowerCase();
+      const st = document.getElementById('logFilterStatus').value;
+      const sort = document.getElementById('logSort').value;
+      let items = state.logs.filter(l => {
+        const hit = !q || `${l.name} ${l.location} ${l.jalurNaik} ${l.jalurTurun}`.toLowerCase().includes(q);
+        return hit && (!st || l.status === st);
+      });
+      if (sort === 'highest') items.sort((a, b) => b.mdpl - a.mdpl);
+      else if (sort === 'rating') items.sort((a, b) => b.rating - a.rating);
+      else items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+      const slice = items.slice((pages.logbook - 1) * PAGE_SIZE, pages.logbook * PAGE_SIZE);
+      document.getElementById('logList').innerHTML = slice.length ? slice.map(l => `
+        <article class="glass item-card clickable" onclick="openStoryCard('${l.id}')">
+          ${l.cover ? `<img class="card-cover" src="${l.cover}" alt="${esc(l.name)}" />` : ''}
+          <div class="card-body">
+            <span class="pill">${esc(l.status)}</span>
+            <h3 class="card-title">${esc(l.name)} (${new Intl.NumberFormat('id-ID').format(l.mdpl)} mdpl)</h3>
+            <div class="card-meta">
+              📍 ${esc(l.location)} · Naik ${esc(l.jalurNaik)} / Turun ${esc(l.jalurTurun)}<br/>
+              📅 ${esc(l.date)} (${esc(l.duration)}) · 🌤 ${esc(l.weather)}<br/>
+              👥 ${esc(l.partner)} · Kesulitan ${l.difficulty}/5 · View ${l.rating} ★
+            </div>
+            <p class="card-text"><strong>Highlight:</strong> ${renderLongText('hl_' + l.id, l.highlight)}</p>
+            ${l.soundtrack ? `<p class="card-text">🎵 <em>${esc(l.soundtrack)}</em></p>` : ''}
+            ${l.notes ? `<p class="card-text"><strong>Catatan:</strong> ${renderLongText('nt_' + l.id, l.notes)}</p>` : ''}
+            <div class="card-actions" onclick="event.stopPropagation()">
+              <button class="btn btn-primary btn-sm" onclick="openStoryCard('${l.id}')">🪪 Kartu</button>
+              <button class="btn btn-soft btn-sm" onclick="openLogForm('${l.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteLog('${l.id}')">Hapus</button>
+              ${l.docUrl ? `<a class="btn btn-soft btn-sm" href="${esc(l.docUrl)}" target="_blank" rel="noopener">📂 Dokumentasi</a>` : ''}
+            </div>
+          </div>
+        </article>`).join('') : `<div class="glass section-card"><p class="stat-sub">Belum ada catatan yang sesuai.</p></div>`;
+      document.getElementById('logPagination').innerHTML = renderPagination('logbook', items.length);
+    }
+
+    document.getElementById('logSearch').oninput = () => { pages.logbook = 1; renderLogbook(); };
+    document.getElementById('logFilterStatus').onchange = () => { pages.logbook = 1; renderLogbook(); };
+    document.getElementById('logSort').onchange = () => { pages.logbook = 1; renderLogbook(); };
+
+    window.openStoryCard = (id) => {
+      const l = state.logs.find(x => x.id === id);
+      if (!l) return;
+      const mdplFmt = new Intl.NumberFormat('id-ID').format(l.mdpl || 0);
+      const stars = '★'.repeat(Math.max(1, Math.min(5, Number(l.rating) || 5)));
+      const hiker = esc(state.profile.rimba ? `${state.profile.name} (${state.profile.rimba})` : state.profile.name);
+      openModal('Kartu Ringkasan Ekspedisi (SG / SW)', `
+        <div class="story-card ${l.cover ? 'has-cover' : ''}">
+          ${l.cover ? `<img class="story-bg-img" src="${l.cover}" alt="${esc(l.name)}" />` : ''}
+          <div class="story-overlay">
+            <div class="story-top">
+              <span>⛰️ JEJAK PUNCAK</span>
+              <span>${esc(l.status)}</span>
+            </div>
+            <div>
+              <div class="story-title">${esc(l.name)}</div>
+              <div class="story-mdpl">${mdplFmt} MDPL · ${esc(l.location)}</div>
+            </div>
+            <div class="story-grid">
+              <div><span>Jalur Naik / Turun</span><strong>${esc(l.jalurNaik)} / ${esc(l.jalurTurun)}</strong></div>
+              <div><span>Tanggal &amp; Durasi</span><strong>${esc(l.date)} (${esc(l.duration)})</strong></div>
+              <div><span>Cuaca</span><strong>${esc(l.weather)}</strong></div>
+              <div><span>View &amp; Kesulitan</span><strong>${stars} · ${l.difficulty}/5</strong></div>
+            </div>
+            ${l.highlight ? `<div class="story-quote">"${esc(l.highlight)}"</div>` : ''}
+            <div class="story-foot">
+              <span>🌲 ${hiker}</span>
+              <span>${l.soundtrack ? '🎵 ' + esc(l.soundtrack) : '👥 ' + esc(l.partner)}</span>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:10px;">
+          Silakan screenshot kartu di atas untuk dibagikan ke SG / SW.
+        </p>
+      `);
+    };
+
+    window.deleteLog = (id) => {
+      const idx = state.logs.findIndex(x => x.id === id); if (idx < 0) return;
+      const [removed] = state.logs.splice(idx, 1);
+      saveState(); renderAll();
+      showToast(`${removed.name} dihapus`, () => state.logs.splice(idx, 0, removed));
+    };
+
+    window.openLogForm = (id = null, prefill = {}) => {
+      const l = id ? state.logs.find(x => x.id === id) : {
+        name: prefill.name || '', location: prefill.location || '', mdpl: prefill.mdpl || '',
+        jalurNaik: prefill.jalurNaik || '', jalurTurun: prefill.jalurTurun || '', date: prefill.date || new Date().toISOString().slice(0,10),
+        duration: '2D1N', weather: 'Cerah', status: 'Tercapai Puncak', difficulty: 3,
+        partner: 'Rombongan', notes: '', highlight: '', soundtrack: '', rating: 5, docUrl: '', cover: ''
+      };
+      openModal(id ? 'Edit Logbook' : 'Catat Pendakian', `
+        <form id="logForm">
+          <label class="field"><span>Nama Gunung</span><input id="lfName" value="${esc(l.name)}" required /></label>
+          <div class="filter-row">
+            <label class="field"><span>Lokasi</span><input id="lfLoc" value="${esc(l.location)}" /></label>
+            <label class="field"><span>MDPL</span><input id="lfMdpl" type="number" value="${esc(l.mdpl)}" required /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Jalur Naik</span><input id="lfNaik" value="${esc(l.jalurNaik)}" /></label>
+            <label class="field"><span>Jalur Turun</span><input id="lfTurun" value="${esc(l.jalurTurun)}" /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Tanggal</span><input id="lfDate" type="date" value="${esc(l.date)}" /></label>
+            <label class="field"><span>Durasi</span><input id="lfDur" value="${esc(l.duration)}" placeholder="2D1N / Tektok" /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Cuaca</span><input id="lfWeather" value="${esc(l.weather)}" /></label>
+            <label class="field"><span>Status</span>
+              <select id="lfStatus">
+                <option ${l.status==='Tercapai Puncak'?'selected':''}>Tercapai Puncak</option>
+                <option ${l.status==='Pos Bayangan'?'selected':''}>Pos Bayangan</option>
+                <option ${l.status==='Ingin Kembali'?'selected':''}>Ingin Kembali</option>
+              </select>
+            </label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Kesulitan (1-5)</span><input id="lfDiff" type="number" min="1" max="5" value="${l.difficulty}" /></label>
+            <label class="field"><span>Rating View (1-5)</span><input id="lfRat" type="number" min="1" max="5" value="${l.rating}" /></label>
+          </div>
+          <label class="field"><span>Partner</span><input id="lfPartner" value="${esc(l.partner)}" /></label>
+          <label class="field"><span>Highlight Momen</span><textarea id="lfHl">${esc(l.highlight)}</textarea></label>
+          <label class="field"><span>Soundtrack</span><input id="lfSound" value="${esc(l.soundtrack)}" /></label>
+          <label class="field"><span>Catatan / Kendala</span><textarea id="lfNotes">${esc(l.notes)}</textarea></label>
+          <label class="field"><span>Link Dokumentasi</span><input id="lfDoc" type="url" value="${esc(l.docUrl)}" placeholder="https://..." /></label>
+          <label class="field"><span>Foto Sampul (Opsional)</span><input id="lfCover" type="file" accept="image/*" /></label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Simpan Pendakian</button>
+        </form>
+      `);
+      document.getElementById('logForm').onsubmit = (e) => {
+        e.preventDefault();
+        const obj = {
+          id: id || uid('l'),
+          name: document.getElementById('lfName').value.trim(),
+          location: document.getElementById('lfLoc').value.trim(),
+          mdpl: Number(document.getElementById('lfMdpl').value) || 0,
+          jalurNaik: document.getElementById('lfNaik').value.trim(),
+          jalurTurun: document.getElementById('lfTurun').value.trim(),
+          date: document.getElementById('lfDate').value,
+          duration: document.getElementById('lfDur').value.trim(),
+          weather: document.getElementById('lfWeather').value.trim(),
+          status: document.getElementById('lfStatus').value,
+          difficulty: Number(document.getElementById('lfDiff').value) || 3,
+          rating: Number(document.getElementById('lfRat').value) || 5,
+          partner: document.getElementById('lfPartner').value.trim(),
+          highlight: document.getElementById('lfHl').value.trim(),
+          soundtrack: document.getElementById('lfSound').value.trim(),
+          notes: document.getElementById('lfNotes').value.trim(),
+          docUrl: document.getElementById('lfDoc').value.trim(),
+          cover: l.cover || ''
+        };
+        const finalize = () => {
+          if (id) state.logs = state.logs.map(x => x.id === id ? obj : x);
+          else state.logs.unshift(obj);
+          saveState(); renderAll(); closeModal(); showToast('Logbook disimpan');
+        };
+        const file = document.getElementById('lfCover').files[0];
+        if (file) compressImage(file, 640, (d) => { obj.cover = d; finalize(); });
+        else finalize();
+      };
+    };
+    document.getElementById('btnAddLog').onclick = () => openLogForm();
+
+    // WISHLIST
+    function renderWishlist() {
+      const items = state.wishlist;
+      const slice = items.slice((pages.wishlist - 1) * PAGE_SIZE, pages.wishlist * PAGE_SIZE);
+      document.getElementById('wishList').innerHTML = slice.length ? slice.map(w => `
+        <article class="glass item-card"><div class="card-body">
+          <span class="pill">Prioritas: ${esc(w.priority)}</span>
+          <h3 class="card-title">${esc(w.name)} (${new Intl.NumberFormat('id-ID').format(w.mdpl)} mdpl)</h3>
+          <div class="card-meta">📍 ${esc(w.location)} · Via ${esc(w.route)} · Kesulitan ${w.difficulty}/5</div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="planFromWish('${w.id}')">Mulai Rencanakan →</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteWish('${w.id}')">Hapus</button>
+          </div>
+        </div></article>`).join('') : `<div class="glass section-card"><p class="stat-sub">Wishlist masih kosong.</p></div>`;
+      document.getElementById('wishPagination').innerHTML = renderPagination('wishlist', items.length);
+    }
+    window.deleteWish = (id) => {
+      state.wishlist = state.wishlist.filter(x => x.id !== id); saveState(); renderAll(); showToast('Wishlist dihapus');
+    };
+    window.planFromWish = (id) => {
+      const w = state.wishlist.find(x => x.id === id); if (!w) return;
+      document.querySelector('[data-tab="rencana"]').click();
+      openPlanForm(null, { mountain: w.name, location: w.location, mdpl: w.mdpl, route: w.route });
+    };
+    document.getElementById('btnAddWish').onclick = () => {
+      openModal('Tambah Wishlist', `
+        <form id="wishForm">
+          <label class="field"><span>Nama Gunung</span><input id="wfName" required /></label>
+          <div class="filter-row">
+            <label class="field"><span>Lokasi</span><input id="wfLoc" /></label>
+            <label class="field"><span>MDPL</span><input id="wfMdpl" type="number" required /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Target Jalur</span><input id="wfRoute" /></label>
+            <label class="field"><span>Prioritas</span><select id="wfPrio"><option>Tinggi</option><option>Sedang</option><option>Santai</option></select></label>
+          </div>
+          <label class="field"><span>Estimasi Kesulitan (1-5)</span><input id="wfDiff" type="number" min="1" max="5" value="3" /></label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Simpan Wishlist</button>
+        </form>`);
+      document.getElementById('wishForm').onsubmit = (e) => {
+        e.preventDefault();
+        state.wishlist.unshift({
+          id: uid('w'), name: document.getElementById('wfName').value.trim(),
+          location: document.getElementById('wfLoc').value.trim(),
+          mdpl: Number(document.getElementById('wfMdpl').value) || 0,
+          route: document.getElementById('wfRoute').value.trim(),
+          priority: document.getElementById('wfPrio').value,
+          difficulty: Number(document.getElementById('wfDiff').value) || 3
+        });
+        saveState(); renderAll(); closeModal(); showToast('Ditambahkan ke Wishlist');
+      };
+    };
+
+    // GEAR
+    function renderGear() {
+      const cat = document.getElementById('gearFilterCat').value;
+      const items = state.gear.filter(g => !cat || g.category === cat);
+      const slice = items.slice((pages.gear - 1) * PAGE_SIZE * 2, pages.gear * PAGE_SIZE * 2);
+      document.getElementById('gearList').innerHTML = slice.length ? slice.map(g => `
+        <article class="glass item-card"><div class="card-body">
+          <span class="pill">${esc(g.category)}</span>
+          <h3 class="card-title">${esc(g.name)}</h3>
+          <div class="card-meta">Berat: <strong>${fmtWeight(g.weight)}</strong> · Kondisi: ${esc(g.condition)}</div>
+          <div class="card-actions">
+            <button class="btn btn-danger btn-sm" onclick="deleteGear('${g.id}')">Hapus</button>
+          </div>
+        </div></article>`).join('') : `<div class="glass section-card"><p class="stat-sub">Belum ada gear pada kategori ini.</p></div>`;
+      document.getElementById('gearPagination').innerHTML = renderPagination('gear', Math.ceil(items.length / 2));
+    }
+    document.getElementById('gearFilterCat').onchange = () => { pages.gear = 1; renderGear(); };
+    window.deleteGear = (id) => {
+      state.gear = state.gear.filter(x => x.id !== id); saveState(); renderAll(); showToast('Gear dihapus');
+    };
+    document.getElementById('btnAddGear').onclick = () => {
+      openModal('Tambah Perlengkapan', `
+        <form id="gearForm">
+          <label class="field"><span>Nama Barang</span><input id="gfName" required /></label>
+          <label class="field"><span>Kategori</span>
+            <select id="gfCat"><option>Shelter & Tidur</option><option>Carrier & Pakaian</option><option>Navigasi & Penerangan</option><option>Logistik & Masak</option><option>P3K & Pribadi</option></select>
+          </label>
+          <div class="filter-row">
+            <label class="field"><span>Berat (gram)</span><input id="gfWeight" type="number" value="500" /></label>
+            <label class="field"><span>Kondisi</span><select id="gfCond"><option>Siap Pakai</option><option>Perlu Servis</option><option>Dipinjam</option></select></label>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Simpan Gear</button>
+        </form>`);
+      document.getElementById('gearForm').onsubmit = (e) => {
+        e.preventDefault();
+        state.gear.unshift({
+          id: uid('g'), name: document.getElementById('gfName').value.trim(),
+          category: document.getElementById('gfCat').value,
+          weight: Number(document.getElementById('gfWeight').value) || 0,
+          condition: document.getElementById('gfCond').value
+        });
+        saveState(); renderAll(); closeModal(); showToast('Gear disimpan');
+      };
+    };
+
+    // RENCANA
+    function renderPlans() {
+      const items = state.plans;
+      const slice = items.slice((pages.rencana - 1) * PAGE_SIZE, pages.rencana * PAGE_SIZE);
+      document.getElementById('planList').innerHTML = slice.length ? slice.map(p => {
+        const team = Math.max(1, Number(p.teamSize) || 1);
+        const total = (Number(p.simaksi)||0) + (Number(p.transportCost)||0) + (Number(p.logisticsCost)||0) + (Number(p.miscCost)||0);
+        const perOrg = total / team;
+        const list = p.checklist || [];
+        const checked = list.filter(i => i.checked).length;
+        const pct = list.length ? Math.round((checked / list.length) * 100) : 0;
+        const totalW = list.filter(i => i.checked).reduce((a, b) => a + (Number(b.weight) || 0), 0);
+
+        return `
+        <article class="glass item-card"><div class="card-body">
+          <div class="section-head" style="margin-bottom:4px">
+            <span class="pill">RENCANA AKTIF</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-soft btn-sm" onclick="openPlanForm('${p.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePlan('${p.id}')">✕</button>
+            </div>
+          </div>
+          <h3 class="card-title">${esc(p.mountain)} (${new Intl.NumberFormat('id-ID').format(p.mdpl)} mdpl)</h3>
+          <div class="card-meta">📍 ${esc(p.location)} · Via ${esc(p.route)}<br/>📅 ${esc(p.startDate)} s/d ${esc(p.endDate)} · 👥 ${team} org</div>
+          <div class="plan-grid">
+            <div class="plan-box">
+              <strong>🚐 Transport &amp; Tikum</strong><br/>
+              <strong>Moda:</strong> ${esc(p.transport)}<br/>
+              <strong>Tikum:</strong> ${esc(p.meetingPoint)}<br/>
+              <strong>Catatan:</strong> ${renderLongText('pn_' + p.id, p.notes, 80)}
+            </div>
+            <div class="plan-box">
+              <strong>💰 Budget (${team} org)</strong>
+              <div class="budget-row"><span>Simaksi</span><span>${fmtRp(p.simaksi)}</span></div>
+              <div class="budget-row"><span>Transport</span><span>${fmtRp(p.transportCost)}</span></div>
+              <div class="budget-row"><span>Logistik</span><span>${fmtRp(p.logisticsCost)}</span></div>
+              <div class="budget-row"><span>Sewa &amp; Darurat</span><span>${fmtRp(p.miscCost)}</span></div>
+              <div class="budget-row budget-total"><span>Total</span><span>${fmtRp(total)}</span></div>
+              <div class="budget-row" style="color:var(--amber-500);font-weight:800"><span>Patungan/org</span><span>${fmtRp(perOrg)}</span></div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="section-head" style="margin-bottom:2px">
+              <strong style="font-size:0.82rem">🎒 Checklist Gear (${checked}/${list.length} · ${pct}%)</strong>
+              <span style="font-size:0.78rem;font-weight:800;color:var(--pine-700)">${fmtWeight(totalW)}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="gear-checklist">
+              ${list.map((g, idx) => `
+                <label class="gear-check-item ${g.checked ? 'done' : ''}">
+                  <input type="checkbox" ${g.checked ? 'checked' : ''} onchange="togglePlanGear('${p.id}', ${idx})" />
+                  <span class="gear-check-name">${esc(g.name)}</span>
+                  <span class="gear-weight">${fmtWeight(g.weight)}</span>
+                </label>`).join('')}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-soft btn-sm" style="flex:1" onclick="copyPlanWa('${p.id}')">📱 Salin ke WA</button>
+            <button class="btn btn-primary btn-sm" style="flex:1" onclick="completePlan('${p.id}')">✅ Selesaikan</button>
+          </div>
+        </div></article>`;
+      }).join('') : `<div class="glass section-card"><p class="stat-sub">Belum ada rencana pendakian.</p></div>`;
+      document.getElementById('planPagination').innerHTML = renderPagination('rencana', items.length);
+    }
+
+    window.togglePlanGear = (planId, idx) => {
+      const p = state.plans.find(x => x.id === planId); if (!p) return;
+      p.checklist[idx].checked = !p.checklist[idx].checked;
+      saveState(); renderPlans();
+      if (p.checklist.length && p.checklist.every(i => i.checked)) showToast('Semua perlengkapan siap. Selamat mendaki!');
+    };
+    window.deletePlan = (id) => {
+      state.plans = state.plans.filter(x => x.id !== id); saveState(); renderAll(); showToast('Rencana dihapus');
+    };
+    window.copyPlanWa = (id) => {
+      const p = state.plans.find(x => x.id === id); if (!p) return;
+      const team = Math.max(1, Number(p.teamSize) || 1);
+      const total = (Number(p.simaksi)||0) + (Number(p.transportCost)||0) + (Number(p.logisticsCost)||0) + (Number(p.miscCost)||0);
+      const txt = `*RENCANA PENDAKIAN: ${p.mountain}*
+Lokasi: ${p.location} (${p.mdpl} mdpl)
+Jalur: ${p.route}
+Jadwal: ${p.startDate} s/d ${p.endDate}
+Tim: ${team} orang
+Transport: ${p.transport}
+Tikum: ${p.meetingPoint}
+Total Budget: ${fmtRp(total)}
+Patungan/org: ${fmtRp(total / team)}
+Catatan: ${p.notes}`;
+      navigator.clipboard?.writeText(txt).then(() => showToast('Ringkasan disalin untuk WA!')).catch(() => showToast('Gagal menyalin otomatis'));
+    };
+    window.completePlan = (id) => {
+      const p = state.plans.find(x => x.id === id); if (!p) return;
+      document.querySelector('[data-tab="logbook"]').click();
+      openLogForm(null, { name: p.mountain, location: p.location, mdpl: p.mdpl, jalurNaik: p.route, jalurTurun: p.route, date: p.startDate });
+    };
+    window.openPlanForm = (id = null, pre = {}) => {
+      const p = id ? state.plans.find(x => x.id === id) : {
+        mountain: pre.mountain || '', location: pre.location || '', mdpl: pre.mdpl || '',
+        route: pre.route || '', startDate: new Date().toISOString().slice(0,10), endDate: new Date().toISOString().slice(0,10),
+        teamSize: 2, transport: '', meetingPoint: '', simaksi: 0, transportCost: 0, logisticsCost: 0, miscCost: 0, notes: '',
+        checklist: state.gear.map(g => ({ name: g.name, weight: g.weight, checked: false }))
+      };
+      openModal(id ? 'Edit Rencana' : 'Rencana Baru', `
+        <form id="planForm">
+          <label class="field"><span>Gunung Tujuan</span><input id="plM" value="${esc(p.mountain)}" required /></label>
+          <div class="filter-row">
+            <label class="field"><span>Lokasi</span><input id="plLoc" value="${esc(p.location)}" /></label>
+            <label class="field"><span>MDPL</span><input id="plMdpl" type="number" value="${esc(p.mdpl)}" required /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Jalur</span><input id="plRoute" value="${esc(p.route)}" /></label>
+            <label class="field"><span>Jumlah Tim</span><input id="plTeam" type="number" min="1" value="${p.teamSize}" /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Berangkat</span><input id="plStart" type="date" value="${esc(p.startDate)}" /></label>
+            <label class="field"><span>Pulang</span><input id="plEnd" type="date" value="${esc(p.endDate)}" /></label>
+          </div>
+          <label class="field"><span>Transportasi</span><input id="plTrans" value="${esc(p.transport)}" /></label>
+          <label class="field"><span>Titik Kumpul</span><input id="plTikum" value="${esc(p.meetingPoint)}" /></label>
+          <div class="filter-row">
+            <label class="field"><span>Simaksi (Rp)</span><input id="plSim" type="number" value="${p.simaksi}" /></label>
+            <label class="field"><span>Transport (Rp)</span><input id="plTrCost" type="number" value="${p.transportCost}" /></label>
+          </div>
+          <div class="filter-row">
+            <label class="field"><span>Logistik (Rp)</span><input id="plLog" type="number" value="${p.logisticsCost}" /></label>
+            <label class="field"><span>Sewa &amp; Darurat (Rp)</span><input id="plMisc" type="number" value="${p.miscCost}" /></label>
+          </div>
+          <label class="field"><span>Catatan Logistik / Menu</span><textarea id="plNotes">${esc(p.notes)}</textarea></label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Simpan Rencana</button>
+        </form>`);
+      document.getElementById('planForm').onsubmit = (e) => {
+        e.preventDefault();
+        const obj = {
+          id: id || uid('p'),
+          mountain: document.getElementById('plM').value.trim(),
+          location: document.getElementById('plLoc').value.trim(),
+          mdpl: Number(document.getElementById('plMdpl').value) || 0,
+          route: document.getElementById('plRoute').value.trim(),
+          teamSize: Math.max(1, Number(document.getElementById('plTeam').value) || 1),
+          startDate: document.getElementById('plStart').value,
+          endDate: document.getElementById('plEnd').value,
+          transport: document.getElementById('plTrans').value.trim(),
+          meetingPoint: document.getElementById('plTikum').value.trim(),
+          simaksi: Number(document.getElementById('plSim').value) || 0,
+          transportCost: Number(document.getElementById('plTrCost').value) || 0,
+          logisticsCost: Number(document.getElementById('plLog').value) || 0,
+          miscCost: Number(document.getElementById('plMisc').value) || 0,
+          notes: document.getElementById('plNotes').value.trim(),
+          checklist: p.checklist
+        };
+        if (id) state.plans = state.plans.map(x => x.id === id ? obj : x);
+        else state.plans.unshift(obj);
+        saveState(); renderAll(); closeModal(); showToast('Rencana disimpan');
+      };
+    };
+    document.getElementById('btnAddPlan').onclick = () => openPlanForm();
+
+    function renderAll() {
+      renderProfile();
+      renderLogbook();
+      renderWishlist();
+      renderGear();
+      renderPlans();
+    }
+
+    applyTheme();
+    renderAll();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
