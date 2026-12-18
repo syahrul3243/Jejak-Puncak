@@ -409,53 +409,118 @@
   </style>
 </head>
 <body>
-  <!-- Layered Scenic SVG Background -->
+  <!-- Layered Realistic & Textured Scenic SVG Background -->
   <div id="scenic-bg" aria-hidden="true">
     <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMax slice">
       <defs>
+        <!-- Sky Gradients -->
         <linearGradient id="skyDay" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#E07A38" />
-          <stop offset="32%" stop-color="#F28430" />
-          <stop offset="62%" stop-color="#F6AE49" />
-          <stop offset="100%" stop-color="#FCE38A" />
+          <stop offset="0%" stop-color="#D96B2B" />
+          <stop offset="28%" stop-color="#EF8636" />
+          <stop offset="56%" stop-color="#F6AE49" />
+          <stop offset="82%" stop-color="#FCE38A" />
+          <stop offset="100%" stop-color="#FFF0B8" />
         </linearGradient>
         <linearGradient id="skyNight" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#071310" />
-          <stop offset="48%" stop-color="#0D1F18" />
+          <stop offset="0%" stop-color="#050F0C" />
+          <stop offset="45%" stop-color="#0B1D16" />
+          <stop offset="78%" stop-color="#143326" />
           <stop offset="100%" stop-color="#1B4332" />
         </linearGradient>
+
+        <!-- Atmospheric Mist -->
+        <linearGradient id="mistDay" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FCE38A" stop-opacity="0" />
+          <stop offset="55%" stop-color="#FFE8B0" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#FCE38A" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="mistNight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#74C69D" stop-opacity="0" />
+          <stop offset="55%" stop-color="#40916C" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#0D1F18" stop-opacity="0" />
+        </linearGradient>
+
+        <!-- Solid Mountain Gradients (100% Opaque - No Bleed Through) -->
+        <linearGradient id="mtnFarDay" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#52796F" />
+          <stop offset="100%" stop-color="#354F52" />
+        </linearGradient>
+        <linearGradient id="mtnFarNight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1B3B30" />
+          <stop offset="100%" stop-color="#11271F" />
+        </linearGradient>
+
+        <linearGradient id="mtnMidDay" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2D6A4F" />
+          <stop offset="100%" stop-color="#1B4332" />
+        </linearGradient>
+        <linearGradient id="mtnMidNight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#163326" />
+          <stop offset="100%" stop-color="#0C1E17" />
+        </linearGradient>
+
+        <linearGradient id="mtnNearDay" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1E4A36" />
+          <stop offset="100%" stop-color="#0D2219" />
+        </linearGradient>
+        <linearGradient id="mtnNearNight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#10271D" />
+          <stop offset="100%" stop-color="#07140E" />
+        </linearGradient>
+
+        <!-- Lake & Tent Glow -->
+        <linearGradient id="lakeDay" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2B5B4A" />
+          <stop offset="45%" stop-color="#1B4332" />
+          <stop offset="100%" stop-color="#0B1F17" />
+        </linearGradient>
+        <linearGradient id="lakeNight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#122B22" />
+          <stop offset="100%" stop-color="#06120D" />
+        </linearGradient>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF7C2" stop-opacity="0.95" />
+          <stop offset="45%" stop-color="#FCE38A" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#F6AE49" stop-opacity="0" />
+        </radialGradient>
         <radialGradient id="tentGlow" cx="50%" cy="60%" r="55%">
           <stop offset="0%" stop-color="#FFD166" stop-opacity="0.9" />
           <stop offset="100%" stop-color="#F77F00" stop-opacity="0" />
         </radialGradient>
-        <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#2D6A4F" stop-opacity="0.88" />
-          <stop offset="100%" stop-color="#0D1F18" stop-opacity="0.95" />
-        </linearGradient>
+
+        <!-- Subtle Grain/Rock Texture Filter -->
+        <filter id="grainTexture" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"/>
+          <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+          <feComponentTransfer in="mono" result="faint">
+            <feFuncA type="linear" slope="0.06"/>
+          </feComponentTransfer>
+        </filter>
       </defs>
 
       <!-- Sky -->
       <rect class="day-only" width="800" height="1000" fill="url(#skyDay)" />
       <rect class="night-only" width="800" height="1000" fill="url(#skyNight)" />
 
-      <!-- Day: Sun & Drifting Sunset Clouds -->
+      <!-- Day: Soft Sunset Sun & Drifting Layered Clouds -->
       <g class="day-only">
-        <circle cx="400" cy="405" r="88" fill="#FFF3B0" opacity="0.85" />
-        <g class="cloud-anim" opacity="0.72">
-          <path d="M90 175 Q115 140 155 152 Q180 120 225 148 Q265 145 275 178 Z" fill="#FFF5E1" />
+        <circle cx="400" cy="410" r="145" fill="url(#sunGlow)" />
+        <circle cx="400" cy="410" r="68" fill="#FFF3B0" opacity="0.9" />
+        <g class="cloud-anim" opacity="0.68">
+          <path d="M55 182 Q82 146 122 156 Q150 124 196 150 Q232 146 250 176 Q256 184 244 186 L62 186 Z" fill="#FFF5E1" />
         </g>
-        <g class="cloud-anim-slow" opacity="0.62">
-          <path d="M510 130 Q535 100 572 110 Q602 82 645 108 Q682 104 692 135 Z" fill="#FFE6C2" />
+        <g class="cloud-anim-slow" opacity="0.58">
+          <path d="M495 138 Q522 104 562 114 Q594 84 638 110 Q676 106 692 136 Q698 144 686 146 L502 146 Z" fill="#FFE6C2" />
         </g>
-        <g class="cloud-anim" opacity="0.55">
-          <path d="M260 270 Q282 248 312 254 Q334 235 366 254 Q390 250 398 274 Z" fill="#FFF0D4" />
+        <g class="cloud-anim" opacity="0.5">
+          <path d="M240 278 Q266 252 300 258 Q326 238 360 258 Q386 254 398 278 Z" fill="#FFF0D4" />
         </g>
       </g>
 
       <!-- Night: Moon & Twinkling Stars -->
       <g class="night-only">
         <circle cx="620" cy="145" r="34" fill="#F4F1DE" />
-        <circle cx="634" cy="136" r="30" fill="#071310" />
+        <circle cx="634" cy="136" r="30" fill="#050F0C" />
         <g fill="#FFFFFF">
           <circle class="star-twinkle" cx="110" cy="90" r="2.2" />
           <circle class="star-twinkle-2" cx="215" cy="140" r="1.8" />
@@ -470,42 +535,84 @@
         </g>
       </g>
 
-      <!-- Distant Mountains -->
-      <path d="M0 540 L140 390 L270 495 L420 345 L575 495 L690 385 L800 490 L800 1000 L0 1000 Z" fill="#2D6A4F" opacity="0.72" />
-      <!-- Mid Mountains -->
-      <path d="M0 600 L170 470 L330 575 L515 440 L670 555 L800 485 L800 1000 L0 1000 Z" fill="#1B4332" opacity="0.92" />
+      <!-- Far Mountain Range (100% Opaque, Organic Ridges + Sunlight Facets) -->
+      <g>
+        <path class="day-only" d="M-10 580 L65 495 L112 462 L162 486 L218 442 L268 475 L335 418 L392 372 L438 358 L482 396 L545 452 L598 430 L662 468 L720 412 L778 448 L810 475 L810 1000 L-10 1000 Z" fill="url(#mtnFarDay)" />
+        <path class="night-only" d="M-10 580 L65 495 L112 462 L162 486 L218 442 L268 475 L335 418 L392 372 L438 358 L482 396 L545 452 L598 430 L662 468 L720 412 L778 448 L810 475 L810 1000 L-10 1000 Z" fill="url(#mtnFarNight)" />
+        <!-- Highlighted ridge slopes -->
+        <path class="day-only" d="M438 358 L465 410 L446 448 L418 492 L482 396 Z" fill="#84A98C" opacity="0.38" />
+        <path class="day-only" d="M112 462 L138 510 L118 548 L162 486 Z" fill="#84A98C" opacity="0.32" />
+        <path class="day-only" d="M720 412 L746 458 L728 502 L778 448 Z" fill="#84A98C" opacity="0.30" />
+      </g>
+
+      <!-- Subtle Mist between Far and Mid Range -->
+      <rect class="day-only" x="0" y="455" width="800" height="120" fill="url(#mistDay)" />
+      <rect class="night-only" x="0" y="455" width="800" height="120" fill="url(#mistNight)" />
+
+      <!-- Mid Mountain Range (100% Opaque, Detailed Jagged Ridges + Shadow Faces) -->
+      <g>
+        <path class="day-only" d="M-10 640 L48 562 L108 535 L155 502 L198 525 L258 565 L322 542 L378 506 L448 532 L512 478 L565 498 L628 548 L685 516 L752 544 L810 518 L810 1000 L-10 1000 Z" fill="url(#mtnMidDay)" />
+        <path class="night-only" d="M-10 640 L48 562 L108 535 L155 502 L198 525 L258 565 L322 542 L378 506 L448 532 L512 478 L565 498 L628 548 L685 516 L752 544 L810 518 L810 1000 L-10 1000 Z" fill="url(#mtnMidNight)" />
+        <!-- Shadowed cliff faces for depth -->
+        <path d="M155 502 L138 565 L108 625 L198 525 Z" fill="#0B2218" opacity="0.28" />
+        <path d="M512 478 L492 548 L465 628 L565 498 Z" fill="#0B2218" opacity="0.32" />
+        <path d="M378 506 L355 568 L322 542 Z" fill="#0B2218" opacity="0.22" />
+        <!-- Warm rim light on sunset side -->
+        <path class="day-only" d="M512 478 L565 498 L536 530 L512 478 Z" fill="#FCE38A" opacity="0.16" />
+        <path class="day-only" d="M155 502 L198 525 L176 552 L155 502 Z" fill="#FCE38A" opacity="0.14" />
+      </g>
+
+      <!-- Near Ridge / Treeline (100% Opaque) -->
+      <path class="day-only" d="M-10 705 Q110 648 245 678 Q390 710 545 655 Q685 608 810 658 L810 1000 L-10 1000 Z" fill="url(#mtnNearDay)" />
+      <path class="night-only" d="M-10 705 Q110 648 245 678 Q390 710 545 655 Q685 608 810 658 L810 1000 L-10 1000 Z" fill="url(#mtnNearNight)" />
 
       <!-- Alpine Lake -->
-      <path d="M0 695 Q250 660 520 690 T800 680 L800 790 L0 790 Z" fill="url(#lakeGrad)" />
-      <ellipse class="day-only" cx="400" cy="712" rx="95" ry="12" fill="#FCE38A" opacity="0.32" />
+      <path class="day-only" d="M0 702 Q250 672 520 698 T800 688 L800 795 L0 795 Z" fill="url(#lakeDay)" />
+      <path class="night-only" d="M0 702 Q250 672 520 698 T800 688 L800 795 L0 795 Z" fill="url(#lakeNight)" />
+      <!-- Water Ripples & Reflection -->
+      <g class="day-only" opacity="0.34">
+        <ellipse cx="400" cy="716" rx="92" ry="7" fill="#FCE38A" />
+        <rect x="335" y="728" width="130" height="2.5" rx="1.2" fill="#FCE38A" opacity="0.6" />
+        <rect x="362" y="736" width="76" height="2" rx="1" fill="#FCE38A" opacity="0.45" />
+      </g>
+      <g class="night-only" opacity="0.22">
+        <rect x="570" y="718" width="90" height="2" rx="1" fill="#F4F1DE" />
+        <rect x="590" y="726" width="52" height="1.5" rx="0.8" fill="#F4F1DE" opacity="0.7" />
+      </g>
 
-      <!-- Foreground Hill & Trail -->
-      <path d="M0 780 Q240 715 490 760 T800 735 L800 1000 L0 1000 Z" fill="#0D1F18" />
-      <path d="M295 1000 Q340 885 455 835 T600 765" fill="none" stroke="#8C9A8E" stroke-width="14" stroke-dasharray="12 12" opacity="0.45" />
+      <!-- Foreground Hill & Winding Trail -->
+      <path d="M-10 788 Q210 722 475 764 T810 742 L810 1000 L-10 1000 Z" fill="#0A1A14" />
+      <path d="M292 1000 Q338 885 452 835 T595 768" fill="none" stroke="#6B7A6E" stroke-width="14" stroke-dasharray="10 12" opacity="0.38" />
 
-      <!-- Pine Trees Silhouette -->
-      <g fill="#081510">
-        <path d="M55 785 L80 680 L105 785 Z" />
-        <path d="M98 795 L130 660 L162 795 Z" />
-        <path d="M150 790 L175 705 L200 790 Z" />
-        <path d="M620 765 L645 668 L670 765 Z" />
-        <path d="M745 775 L775 655 L805 775 Z" />
+      <!-- Layered Pine Trees Silhouettes (Natural tiered shapes) -->
+      <g fill="#06120D">
+        <!-- Left cluster -->
+        <path d="M46 786 L66 738 L56 738 L74 698 L66 698 L80 668 L94 698 L86 698 L104 738 L94 738 L114 786 Z" />
+        <path d="M98 796 L116 742 L106 742 L124 696 L116 696 L132 658 L148 696 L140 696 L158 742 L148 742 L166 796 Z" />
+        <path d="M148 792 L162 752 L155 752 L168 720 L162 720 L174 696 L186 720 L180 720 L193 752 L186 752 L200 792 Z" />
+        <!-- Right cluster -->
+        <path d="M618 768 L632 728 L624 728 L638 694 L631 694 L644 668 L657 694 L650 694 L664 728 L656 728 L670 768 Z" />
+        <path d="M742 778 L758 726 L750 726 L766 686 L758 686 L774 650 L790 686 L782 686 L798 726 L790 726 L806 778 Z" />
       </g>
 
       <!-- Glowing Camp Tent -->
       <g>
-        <circle cx="565" cy="760" r="68" fill="url(#tentGlow)" opacity="0.55" />
+        <circle cx="565" cy="760" r="68" fill="url(#tentGlow)" opacity="0.58" />
         <path d="M510 785 L565 718 L620 785 Z" fill="#E07A38" />
         <path d="M546 785 L565 738 L584 785 Z" fill="#FFD166" />
+        <path d="M565 718 L565 785" stroke="#9C4D18" stroke-width="1.5" opacity="0.6" />
       </g>
 
       <!-- Campfire -->
       <g>
-        <circle cx="735" cy="768" r="32" fill="#FF9F1C" opacity="0.28" />
-        <path class="flame-anim" d="M726 772 Q735 742 744 772 Z" fill="#FF9F1C" />
+        <circle cx="735" cy="768" r="34" fill="#FF9F1C" opacity="0.3" />
+        <path class="flame-anim" d="M726 772 Q735 740 744 772 Z" fill="#FF9F1C" />
         <path class="flame-anim" d="M730 772 Q735 752 740 772 Z" fill="#FCE38A" />
         <rect x="722" y="772" width="26" height="5" rx="2" fill="#5C3A21" />
       </g>
+
+      <!-- Subtle Film/Rock Grain Overlay across whole scene -->
+      <rect width="800" height="1000" filter="url(#grainTexture)" opacity="0.7" pointer-events="none" />
     </svg>
   </div>
 
